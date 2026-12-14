@@ -3,11 +3,13 @@ import {Skill} from "../../domain/skill/value-objects/skill";
 import { Project } from "../../domain/entities/project";
 import {IProjectRepository} from "../../domain/interfaces/project-repository.interface";
 import {IIdGenerator} from "../../domain/interfaces/id-generator.interface";
+import { User } from "../../domain/entities/user";
 
 interface PublishProjectPayload {
     title: string;
     description: string;
-    skills: string[]
+    skills: string[],
+    user: User
 }
 
 export class PublishProjectUseCase {
@@ -21,14 +23,6 @@ export class PublishProjectUseCase {
 
         const id = this.idGenerator.generate();
 
-        if(!payload.title) {
-            throw new Error("Title is required")
-        }
-
-        if(!payload.description){
-            throw new Error("Description is required")
-        }
-
         const skills = payload.skills.map(skill => new Skill(skill, true));
         const skillSet = new SkillSet(skills)
 
@@ -41,7 +35,11 @@ export class PublishProjectUseCase {
             title: payload.title, 
             description: payload.description,
             skills,
+            ownerId: payload.user.props.id
         })
+
+        project.validateOrThrow();
+
         await this.projectRepository.save(project);
 
         return id;
