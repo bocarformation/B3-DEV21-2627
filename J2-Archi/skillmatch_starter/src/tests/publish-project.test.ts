@@ -9,7 +9,7 @@ describe("publish project", () => {
     let usecase: PublishProjectUseCase;
     let repository: MemoryProjectRepository;
     let idGenerator: StaticIdGenerator
-    const max = new User({ id: "1" });
+    const max = new User({ id: "1", email: "max@gmail.com", password: "azerty" });
 
     beforeEach(() => {
         repository = new MemoryProjectRepository();
@@ -96,3 +96,4 @@ describe("publish project", () => {
 
 
 })
+

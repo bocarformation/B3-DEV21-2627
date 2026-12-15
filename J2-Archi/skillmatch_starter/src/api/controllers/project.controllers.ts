@@ -1,14 +1,9 @@
 import { NextFunction, Request, Response } from "express";
-import { PublishProjectUseCase } from "../../application/usecases/publish-project.usecase";
-import { MemoryProjectRepository } from "../../infrastructure/repositories/memory-project-repository";
-import { UuidGenerator } from "../../shared/utils/uuid-generator";
-import { User } from "../../domain/entities/user";
 import { RequestValidator } from "../utils/validate-request";
 import { ProjectInputsDTO } from "../dto/project.dto";
+import container from "../config/dependency-injection";
 
-const projectRepository = new MemoryProjectRepository();
-const idGenerator = new UuidGenerator();
-const usecase = new PublishProjectUseCase(projectRepository, idGenerator);
+
 
 export const publishProject = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -23,11 +18,11 @@ export const publishProject = async (req: Request, res: Response, next: NextFunc
         }
 
     
-        const id = await usecase.execute({
+        const id = await container.resolve("publishProjectUsecase").execute({
             title: input.title, 
             description: input.description, 
             skills: input.skills,
-            user: new User({ id: "1" })
+            user: req.user, // l'utilisateur authentifié, posé par authenticationMiddleware
         });
 
         return res.jsonSuccess({id}, 201);
