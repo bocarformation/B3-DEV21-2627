@@ -13,7 +13,7 @@ describe("Endpoint: POST /project", () => {
             });
 
         expect(response.status).toBe(201);
-        expect(response.body).toEqual({ id: expect.any(String) })
+        expect(response.body.data).toEqual({ id: expect.any(String) })
     })
 
     it("should return a 400 status code if the title is empty", async () => {
@@ -26,6 +26,6 @@ describe("Endpoint: POST /project", () => {
             });
 
             expect(response.status).toBe(400);
-            expect(response.body.errors).toContain("title should not be empty");
+            expect(response.body.error.message).toContain("title should not be empty");
     })
 })

@@ -19,7 +19,7 @@ export const publishProject = async (req: Request, res: Response, next: NextFunc
         //     return res.status(400).json("Title should not be empty")
         // }
         if(errors) {
-            return res.status(400).json({errors})
+            return res.jsonError(errors); // statusCode par défaut 400
         }
 
     
@@ -30,8 +30,7 @@ export const publishProject = async (req: Request, res: Response, next: NextFunc
             user: new User({ id: "1" })
         });
 
-        return res.status(201).json({id});
-
+        return res.jsonSuccess({id}, 201);
     } catch (error) {
         next(error)
     }
