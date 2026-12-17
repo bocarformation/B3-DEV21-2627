@@ -10,7 +10,7 @@ const loginForm = new LoginFormHandler();
 
 export const useLoginForm = () => {
     const dispatch = useAppDispatch();
-    const { status, error, user } = useSelector((state: AppState) => state.auth);
+    const { status, error, user, isSessionExpired } = useSelector((state: AppState) => state.auth);
     const [form, setForm] = useState<AuthModel.LoginForm>({ email: "", password: "" });
     const [errors, setErrors] = useState<LoginFormErrors>({});
 
@@ -36,6 +36,7 @@ export const useLoginForm = () => {
         networkError: error,
         isLoading: status === "loading",
         isAuthenticated: user !== null,
+        isSessionExpired,
         isSubmittable: loginForm.isSubmittable(form),
         updateField,
         submit,

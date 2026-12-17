@@ -6,11 +6,23 @@ export const httpClient = axios.create({
     withCredentials: true, // accepte le cookie du back et le renvoie à chaque requete
 });
 
+// Quand le back répond 401, que fait-on ? C'est app-composer.ts qui décide
+let onUnauthorized = () => {};
+
+export const setOnUnauthorized = (callback: () => void) =>{
+    onUnauthorized = callback;
+}
 // Un intercepteur = un middleware côté front : toutes les réponses passent par lui.
 // 1er argument : réponse 2xx, on la laisse passer. 2e argument : erreur, on remplace le message d'axios.
 httpClient.interceptors.response.use(
     (response) => response,
-    (error: unknown) => Promise.reject(new Error(getErrorMessage(error)))
+    (error: unknown) => {
+        if(axios.isAxiosError(error) && error.response?.status === 401) {
+            onUnauthorized();
+        }
+        return Promise.reject(new Error(getErrorMessage(error)))
+    } 
+    
 );
 
 function getErrorMessage(error: unknown): string {

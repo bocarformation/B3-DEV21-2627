@@ -2,9 +2,14 @@ import {
     Alert, AlertIcon, Box, Button, FormControl, FormErrorMessage, FormLabel, Heading, Input, Stack,
 } from "@chakra-ui/react";
 import { useLoginForm } from "../hooks/use-login-form.hook";
+import { Navigate } from "react-router-dom";
 
 export const LoginForm = () => {
     const hook = useLoginForm();
+
+    if (hook.isAuthenticated) {
+        return <Navigate to="/projects" replace />;
+    }
 
     return (
         <Box maxW="sm" mx="auto" mt={8} p={6} borderWidth={1} borderRadius="lg" boxShadow="lg">
@@ -16,11 +21,10 @@ export const LoginForm = () => {
                     {hook.networkError}
                 </Alert>
             )}
-
-            {hook.isAuthenticated && (
-                <Alert status="success" mb={4}>
+            {hook.isSessionExpired && (
+                <Alert status="error" mb={4}>
                     <AlertIcon />
-                    Tu es connecté !
+                  Ta session a expiré, reconnecte-toi !
                 </Alert>
             )}
 

@@ -5,12 +5,16 @@ export type AuthState = {
     status: "idle" | "loading" | "success" | "error";
     error: string | null;
     user: AuthModel.User | null; // personne n'est connecté
+    isHydrated: boolean; // false tant que /auth/me n'a pas répondu
+    isSessionExpired: boolean;
 };
 
 const initialState: AuthState = {
     status: "idle",
     error: null,
-    user: null
+    user: null,
+    isHydrated: false,
+    isSessionExpired: false,
 };
 
 export const authSlice = createSlice({
@@ -44,5 +48,21 @@ export const authSlice = createSlice({
             state.status = "error";
             state.error = action.payload;
         },
+        hydrateAuth: (state, action: PayloadAction<AuthModel.User | null>) => {
+            state.user = action.payload;
+            state.isHydrated=true;
+        },
+        logoutUser: (state) => {
+            state.user = null;
+            state.status = "idle";
+            state.error = null;
+        },
+
+        // Appelé à chaque réponse 401. Si personne n'était connecté (mauvais mdp par exemple) on ne fait rien
+        sessionExpired: (state) => {
+            if(!state.user) return; 
+            state.user = null;
+            state.isSessionExpired = true;
+        }
     },
 });
