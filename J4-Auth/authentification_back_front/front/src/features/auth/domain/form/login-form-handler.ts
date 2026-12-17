@@ -1,0 +1,34 @@
+import { produce } from "immer";
+import type { AuthModel } from "../model/auth-model";
+import { LoginSchema } from "../schema/login-schema";
+
+export type LoginFormErrors = Partial<Record<keyof AuthModel.LoginForm, string>>;
+
+export class LoginFormHandler {
+    updateField<K extends keyof AuthModel.LoginForm>(
+        form: AuthModel.LoginForm, key: K, value: AuthModel.LoginForm[K]
+    ) {
+        return produce(form, (draft) => {
+            draft[key] = value;
+        });
+    }
+
+    isSubmittable(form: AuthModel.LoginForm): boolean {
+        return this.validate(form).isValid;
+    }
+
+    validate(form: AuthModel.LoginForm): { isValid: boolean; errors: LoginFormErrors } {
+        const result = LoginSchema.safeParse(form);
+
+        if (result.success) {
+            return { isValid: true, errors: {} };
+        }
+
+        const { fieldErrors } = result.error.flatten();
+        const errors: LoginFormErrors = Object.fromEntries(
+            Object.entries(fieldErrors).map(([key, messages]) => [key, messages?.[0]])
+        );
+
+        return { isValid: false, errors };
+    }
+}
