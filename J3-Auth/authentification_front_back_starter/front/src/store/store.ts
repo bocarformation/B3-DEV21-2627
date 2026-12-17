@@ -1,8 +1,10 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import { useDispatch } from "react-redux";
+import { authSlice } from "../features/auth/store/auth.slice";
 import type { Dependencies } from "./dependencies";
 
 const reducers = combineReducers({
+    auth: authSlice.reducer,
 });
 
 export type AppStore = ReturnType<typeof createStore>;
